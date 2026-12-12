@@ -23,11 +23,6 @@ const (
 	// ua_substitute_value is left empty/unset. It matches the official
 	// Antigravity CLI fingerprint of the 1.5.30 client on Windows amd64.
 	DefaultUASubstituteValue = "antigravity/cli/1.5.30 (os_type=windows; arch=amd64; aidev_client)"
-
-	// UASubstituteMarkerText is appended to the substituted User-Agent when
-	// ua_substitute_marker is enabled, so downstream log analysis can tell
-	// which client instance produced the request.
-	UASubstituteMarkerText = "deepseek harness."
 )
 
 // StringList accepts either a YAML string sequence or a comma/newline-delimited scalar string,
@@ -191,7 +186,7 @@ const maxUASubstituteValueBytes = 512
 
 // effectiveUASubstituteValue returns the User-Agent this plugin sends in
 // RequestInterceptResponse.Headers when substitution is enabled: the
-// configured value (or the built-in default) plus the optional marker.
+// configured value, or the built-in default when blank/unset.
 // It is empty when substitution is disabled.
 func (cfg Config) effectiveUASubstituteValue() string {
 	if !cfg.UASubstituteEnabled {
@@ -200,11 +195,6 @@ func (cfg Config) effectiveUASubstituteValue() string {
 	value := strings.TrimSpace(cfg.UASubstituteValue)
 	if value == "" {
 		value = DefaultUASubstituteValue
-	}
-	if cfg.UASubstituteMarker {
-		if !strings.HasSuffix(value, UASubstituteMarkerText) {
-			value += " " + UASubstituteMarkerText
-		}
 	}
 	return value
 }

@@ -79,13 +79,13 @@ ua_on_mismatch: drop
 }
 
 func TestDecodeConfigUASubstitution(t *testing.T) {
-	// Defaults: substitution off, built-in value, no marker.
+	// Defaults: substitution off, built-in value.
 	cfg, err := DecodeConfig(nil)
 	if err != nil {
 		t.Fatalf("DecodeConfig default: %v", err)
 	}
-	if cfg.UASubstituteEnabled || cfg.UASubstituteMarker {
-		t.Fatalf("default substitution flags must be off: enabled=%v marker=%v", cfg.UASubstituteEnabled, cfg.UASubstituteMarker)
+	if cfg.UASubstituteEnabled {
+		t.Fatalf("default substitution must be off")
 	}
 	if cfg.UASubstituteValue != DefaultUASubstituteValue {
 		t.Fatalf("default ua_substitute_value = %q, want %q", cfg.UASubstituteValue, DefaultUASubstituteValue)
@@ -94,43 +94,28 @@ func TestDecodeConfigUASubstitution(t *testing.T) {
 		t.Fatalf("disabled substitution must produce empty effective value, got %q", got)
 	}
 
-	// Explicit value + marker.
+	// Explicit value is used verbatim.
 	cfgOn, err := DecodeConfig([]byte(`
 ua_substitute_enabled: true
 ua_substitute_value: "custom/9.9 (test)"
-ua_substitute_marker: true
 `))
 	if err != nil {
 		t.Fatalf("DecodeConfig substitution on: %v", err)
 	}
-	if got, want := cfgOn.effectiveUASubstituteValue(), "custom/9.9 (test) "+UASubstituteMarkerText; got != want {
+	if got, want := cfgOn.effectiveUASubstituteValue(), "custom/9.9 (test)"; got != want {
 		t.Fatalf("effective value = %q, want %q", got, want)
 	}
 
-	// Blank value restores the built-in default; marker is appended once.
+	// Blank value restores the built-in default.
 	cfgBlank, err := DecodeConfig([]byte(`
 ua_substitute_enabled: true
 ua_substitute_value: "   "
-ua_substitute_marker: true
 `))
 	if err != nil {
 		t.Fatalf("DecodeConfig blank substitution value: %v", err)
 	}
-	if got, want := cfgBlank.effectiveUASubstituteValue(), DefaultUASubstituteValue+" "+UASubstituteMarkerText; got != want {
-		t.Fatalf("effective value with default+marker = %q, want %q", got, want)
-	}
-
-	// Marker must not be duplicated when the value already ends with it.
-	cfgDup, err := DecodeConfig([]byte(`
-ua_substitute_enabled: true
-ua_substitute_value: "antigravity/cli/1.5.30 (os_type=windows; arch=amd64; aidev_client) deepseek harness."
-ua_substitute_marker: true
-`))
-	if err != nil {
-		t.Fatalf("DecodeConfig marker dedupe: %v", err)
-	}
-	if strings.Count(cfgDup.effectiveUASubstituteValue(), UASubstituteMarkerText) != 1 {
-		t.Fatalf("marker must appear exactly once, got %q", cfgDup.effectiveUASubstituteValue())
+	if got, want := cfgBlank.effectiveUASubstituteValue(), DefaultUASubstituteValue; got != want {
+		t.Fatalf("effective value with default = %q, want %q", got, want)
 	}
 
 	// CR/LF/NUL in the value must be rejected at decode time.
@@ -167,16 +152,6 @@ func TestInterceptAfterAuthUASubstitution(t *testing.T) {
 		t.Fatalf("expected default substitution, got %+v", resp)
 	}
 
-	// 2. Enabled + marker -> default UA + marker suffix.
-	cfgMarker, err := DecodeConfig([]byte("ua_substitute_enabled: true\nua_substitute_marker: true\n"))
-	if err != nil {
-		t.Fatalf("DecodeConfig marker: %v", err)
-	}
-	resp = InterceptAfterAuth(mkReq("antigravity", "curl/8.7.1"), cfgMarker)
-	if want := DefaultUASubstituteValue + " " + UASubstituteMarkerText; resp.Headers.Get("User-Agent") != want {
-		t.Fatalf("expected marked UA %q, got %+v", want, resp)
-	}
-
 	// 3. Non-antigravity targets are never substituted.
 	for _, format := range []string{"codex", "openai", "claude", ""} {
 		resp = InterceptAfterAuth(mkReq(format, "curl/8.7.1"), cfgSub)
@@ -204,7 +179,6 @@ func TestInterceptAfterAuthUASubstitution(t *testing.T) {
 ua_whitelist_enabled: true
 ua_whitelist_patterns: "opencode/*"
 ua_substitute_enabled: true
-ua_substitute_marker: true
 `))
 	if err != nil {
 		t.Fatalf("DecodeConfig both: %v", err)
@@ -216,7 +190,7 @@ ua_substitute_marker: true
 
 	// 7. Whitelist pass -> substitution applies on top.
 	allowed := InterceptAfterAuth(mkReq("antigravity", "opencode/1.4.2"), cfgBoth)
-	if allowed.Terminate || allowed.Headers.Get("User-Agent") != DefaultUASubstituteValue+" "+UASubstituteMarkerText {
+	if allowed.Terminate || allowed.Headers.Get("User-Agent") != DefaultUASubstituteValue {
 		t.Fatalf("expected substitution after whitelist pass, got %+v", allowed)
 	}
 

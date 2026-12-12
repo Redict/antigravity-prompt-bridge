@@ -247,12 +247,6 @@ func pluginRegistration() registration {
 					Default:     DefaultUASubstituteValue,
 					Description: "出站 User-Agent 替换值。留空时使用内置默认：antigravity/cli/1.5.30 (os_type=windows; arch=amd64; aidev_client)。禁止包含 CR/LF/NUL，最长 512 字节。",
 				},
-				{
-					Name:        "ua_substitute_marker",
-					Type:        pluginapi.ConfigFieldTypeBoolean,
-					Default:     false,
-					Description: "开启后，在替换后的 User-Agent 末尾追加标记 'deepseek harness.'，便于下游日志识别请求来源。",
-				},
 			},
 		},
 		Capabilities: registrationCapability{

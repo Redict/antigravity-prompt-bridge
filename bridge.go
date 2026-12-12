@@ -72,6 +72,7 @@ var smartTriggerMarkers = []string{
 	"cursor",
 	"devin",
 	"aider",
+	"deepseek harness.",
 }
 
 // Config controls how Antigravity system instructions are bridged, optional
@@ -94,7 +95,6 @@ type Config struct {
 	// targets and never runs when the whitelist terminates the request.
 	UASubstituteEnabled bool   `yaml:"ua_substitute_enabled" json:"ua_substitute_enabled"`
 	UASubstituteValue   string `yaml:"ua_substitute_value" json:"ua_substitute_value"`
-	UASubstituteMarker  bool   `yaml:"ua_substitute_marker" json:"ua_substitute_marker"`
 
 	compiledUARules []compiledUARule
 }
@@ -102,14 +102,13 @@ type Config struct {
 // DefaultConfig returns the recommended out-of-the-box configuration.
 func DefaultConfig() Config {
 	cfg := Config{
-		Mode:               ModeAlways,
-		AckLanguage:        AckLangAuto,
-		SmartMinBytes:      defaultSmartMinBytes,
-		PrefixWhenEmpty:    false,
-		SplitToolGroups:    false,
-		UAOnMismatch:       UAOnMismatchReject,
-		UASubstituteValue:  DefaultUASubstituteValue,
-		UASubstituteMarker: false,
+		Mode:              ModeAlways,
+		AckLanguage:       AckLangAuto,
+		SmartMinBytes:     defaultSmartMinBytes,
+		PrefixWhenEmpty:   false,
+		SplitToolGroups:   false,
+		UAOnMismatch:      UAOnMismatchReject,
+		UASubstituteValue: DefaultUASubstituteValue,
 	}
 	_ = compileUAWhitelistConfig(&cfg)
 	return cfg
