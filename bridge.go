@@ -72,7 +72,7 @@ var smartTriggerMarkers = []string{
 	"cursor",
 	"devin",
 	"aider",
-	"deepseek harness.",
+	"deepseek harness",
 }
 
 // Config controls how Antigravity system instructions are bridged, optional

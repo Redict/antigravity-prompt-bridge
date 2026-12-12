@@ -62,7 +62,7 @@ plugins:
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `mode` | `"always"` | 移位策略。`always` 会处理所有符合条件且非空的系统提示词；`smart` 只在提示词达到字节阈值，**或**命中常见编程 Agent 特征词（如 `claude code`、`deepseek harness.`、`opencode`、`you are codex`、`you are omp` 等，不区分大小写）时才移位，普通短提示词保持原样。 |
+| `mode` | `"always"` | 移位策略。`always` 会处理所有符合条件且非空的系统提示词；`smart` 只在提示词达到字节阈值，**或**命中常见编程 Agent 特征词（如 `claude code`、`deepseek harness`、`opencode`、`you are codex`、`you are omp` 等，不区分大小写）时才移位，普通短提示词保持原样。 |
 | `ack_language` | `"auto"` | 合成 `model` 轮确认语的语言。`en` 固定英文，`zh` 固定中文，`auto` 根据**被挪走的系统提示词**里的汉字占比自动判断。这只影响那句占位的确认语，不影响模型正常回复的语言。 |
 | `custom_ack_text` | `""` | 自定义确认语文案。去掉首尾空白后非空时会覆盖 `ack_language`；留空则使用内置文案。仅在实际插入合成轮次时生效。 |
 | `smart_min_bytes` | `1200` | 仅在 `mode: "smart"` 下生效，按合并后可移位提示词的 **UTF-8 字节数**计算（不是字符数或 token 数）。填 `0` 或负数会自动回退为 `1200`。 |
